@@ -1,0 +1,27 @@
+12:11:04 candidate itsmlab.local/lab6-candidate:f3ca925ca377, stable ghcr.io/swasik/svcdesk-v2-seeded:2.0.0, strategy canary
+12:11:04 config: SLO window 30d; availability 0.99 (max burn 10); latency 0.98 under 0.11s (max burn 8); min_requests 20; interval 3s; timeout 150s; steps 1 25 % for 20 25 s
+12:11:04 Prometheus http://prometheus:9090; Caddy admin http://edge:2019
+12:11:05 action [read-only] read Compose and the configured SLO, burn rates and release steps
+12:11:05 weights now 100 0 0
+12:11:05 action [closed-loop] isolate the candidate before replacing its container
+12:11:05 action [closed-loop] start the candidate container at zero user weight and check health
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Recreate 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Recreated 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Starting 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Started 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Waiting 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Healthy 
+12:11:06 svcdesk-canary runs itsmlab.local/lab6-candidate:f3ca925ca377
+12:11:06 weights now 100 0 0
+12:11:06 action [closed-loop] isolate the candidate to close the previous measurement window before shadow
+12:11:11 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077470
+12:11:11 weights now 0 0 100
+12:11:11 action [closed-loop] start shadow at weights 0/0/100
+12:11:14 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077473
+12:11:14 shadow: completed=5 5xx=0 slow=0 minimum=150
+12:11:17 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077476
+12:11:17 shadow: completed=64 5xx=0 slow=15 minimum=150
+12:11:17 weights now 100 0 0
+12:11:17 action [closed-loop] restore stable-only weights 100/0/0
+12:11:17 record: /tmp/itsmlab6-grtxxrwj/run-3-rc.3/record/CHANGE.md
+12:11:17 outcome: rolled-back - shadow failed latency: 15 of 64 searches exceeded 0.11s (limit 0.16) (13 s)

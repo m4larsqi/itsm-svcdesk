@@ -1,0 +1,27 @@
+12:12:14 candidate itsmlab.local/lab6-candidate:443c30b4337f, stable ghcr.io/swasik/svcdesk-v2-seeded:2.0.0, strategy canary
+12:12:14 config: SLO window 30d; availability 0.99 (max burn 10); latency 0.98 under 0.11s (max burn 8); min_requests 20; interval 3s; timeout 150s; steps 1 25 % for 20 25 s
+12:12:14 Prometheus http://prometheus:9090; Caddy admin http://edge:2019
+12:12:14 action [read-only] read Compose and the configured SLO, burn rates and release steps
+12:12:14 weights now 100 0 0
+12:12:14 action [closed-loop] isolate the candidate before replacing its container
+12:12:14 action [closed-loop] start the candidate container at zero user weight and check health
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Recreate 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Recreated 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Starting 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Started 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Waiting 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Healthy 
+12:12:15 svcdesk-canary runs itsmlab.local/lab6-candidate:443c30b4337f
+12:12:15 weights now 100 0 0
+12:12:15 action [closed-loop] isolate the candidate to close the previous measurement window before shadow
+12:12:20 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077539
+12:12:20 weights now 0 0 100
+12:12:20 action [closed-loop] start shadow at weights 0/0/100
+12:12:23 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077542
+12:12:23 shadow: completed=2 5xx=1 slow=0 minimum=150
+12:12:26 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077545
+12:12:27 shadow: completed=162 5xx=75 slow=0 minimum=150
+12:12:27 weights now 100 0 0
+12:12:27 action [closed-loop] restore stable-only weights 100/0/0
+12:12:27 record: /tmp/itsmlab6-grtxxrwj/run-4-rc.4/record/CHANGE.md
+12:12:27 outcome: rolled-back - shadow failed availability: 75 of 162 searches returned 5xx (limit 0.1) (13 s)

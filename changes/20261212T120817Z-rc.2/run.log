@@ -1,0 +1,96 @@
+12:08:18 candidate itsmlab.local/lab6-candidate:a88f88ce1793, stable ghcr.io/swasik/svcdesk-v2-seeded:2.0.0, strategy canary
+12:08:18 config: SLO window 30d; availability 0.99 (max burn 10); latency 0.98 under 0.11s (max burn 8); min_requests 20; interval 3s; timeout 150s; steps 1 25 % for 20 25 s
+12:08:18 Prometheus http://prometheus:9090; Caddy admin http://edge:2019
+12:08:18 action [read-only] read Compose and the configured SLO, burn rates and release steps
+12:08:18 weights now 100 0 0
+12:08:18 action [closed-loop] isolate the candidate before replacing its container
+12:08:18 action [closed-loop] start the candidate container at zero user weight and check health
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Recreate 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Recreated 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Starting 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Started 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Waiting 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Healthy 
+12:08:19 svcdesk-canary runs itsmlab.local/lab6-candidate:a88f88ce1793
+12:08:19 weights now 100 0 0
+12:08:19 action [closed-loop] isolate the candidate to close the previous measurement window before shadow
+12:08:24 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077303
+12:08:24 weights now 0 0 100
+12:08:24 action [closed-loop] start shadow at weights 0/0/100
+12:08:27 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077306
+12:08:27 shadow: completed=34 5xx=0 slow=0 minimum=150
+12:08:30 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077309
+12:08:30 shadow: completed=113 5xx=0 slow=0 minimum=150
+12:08:33 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077312
+12:08:34 shadow: completed=274 5xx=0 slow=0 minimum=150
+12:08:37 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077316
+12:08:37 shadow: completed=434 5xx=2 slow=0 minimum=150
+12:08:40 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077319
+12:08:40 shadow: completed=514 5xx=2 slow=0 minimum=150
+12:08:40 shadow passed with 514 completed searches
+12:08:40 weights now 100 0 0
+12:08:40 action [closed-loop] isolate the candidate to close the previous measurement window before weighted 1%
+12:08:45 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077324
+12:08:45 weights now 99 1 0
+12:08:45 action [closed-loop] start weighted 1% at weights 99/1/0
+12:08:48 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077327
+12:08:48 weighted 1%: completed=0 5xx=0 slow=0 minimum=20
+12:08:51 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077330
+12:08:51 weighted 1%: completed=1 5xx=0 slow=0 minimum=20
+12:08:54 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077333
+12:08:54 weighted 1%: completed=2 5xx=0 slow=0 minimum=20
+12:08:57 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077336
+12:08:57 weighted 1%: completed=4 5xx=0 slow=0 minimum=20
+12:09:00 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077339
+12:09:01 weighted 1%: completed=4 5xx=0 slow=0 minimum=20
+12:09:04 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077343
+12:09:04 weighted 1%: completed=6 5xx=0 slow=0 minimum=20
+12:09:07 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077346
+12:09:07 weighted 1%: completed=8 5xx=0 slow=0 minimum=20
+12:09:10 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077349
+12:09:10 weighted 1%: completed=8 5xx=0 slow=0 minimum=20
+12:09:13 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077352
+12:09:13 weighted 1%: completed=10 5xx=0 slow=0 minimum=20
+12:09:16 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077355
+12:09:16 weighted 1%: completed=11 5xx=0 slow=0 minimum=20
+12:09:19 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077358
+12:09:19 weighted 1%: completed=12 5xx=0 slow=0 minimum=20
+12:09:22 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077361
+12:09:22 weighted 1%: completed=13 5xx=0 slow=0 minimum=20
+12:09:25 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077364
+12:09:25 weighted 1%: completed=15 5xx=0 slow=0 minimum=20
+12:09:28 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077367
+12:09:28 weighted 1%: completed=16 5xx=0 slow=0 minimum=20
+12:09:31 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077370
+12:09:32 weighted 1%: completed=17 5xx=0 slow=0 minimum=20
+12:09:35 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077374
+12:09:35 weighted 1%: completed=19 5xx=0 slow=0 minimum=20
+12:09:38 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077377
+12:09:38 weighted 1%: completed=20 5xx=0 slow=0 minimum=20
+12:09:38 weighted 1% passed with 20 completed searches
+12:09:38 weights now 100 0 0
+12:09:38 action [closed-loop] isolate the candidate to close the previous measurement window before weighted 25%
+12:09:43 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077382
+12:09:43 weights now 75 25 0
+12:09:43 action [closed-loop] start weighted 25% at weights 75/25/0
+12:09:46 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077385
+12:09:46 weighted 25%: completed=0 5xx=0 slow=0 minimum=20
+12:09:49 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077388
+12:09:49 weighted 25%: completed=25 5xx=0 slow=0 minimum=20
+12:09:52 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077391
+12:09:52 weighted 25%: completed=50 5xx=0 slow=0 minimum=20
+12:09:55 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077394
+12:09:55 weighted 25%: completed=100 5xx=0 slow=0 minimum=20
+12:09:58 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077397
+12:09:58 weighted 25%: completed=111 5xx=0 slow=0 minimum=20
+12:10:01 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077400
+12:10:02 weighted 25%: completed=150 5xx=1 slow=0 minimum=20
+12:10:05 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077404
+12:10:05 weighted 25%: completed=200 5xx=1 slow=0 minimum=20
+12:10:08 action [read-only] read canary scrape age, search count, 5xx count and latency bucket from Prometheus at 1797077407
+12:10:08 weighted 25%: completed=211 5xx=1 slow=0 minimum=20
+12:10:08 weighted 25% passed with 211 completed searches
+12:10:08 weights now 0 100 0
+12:10:08 action [closed-loop] promote the candidate to all traffic after all gates passed
+12:10:08 record: /tmp/itsmlab6-grtxxrwj/run-2-rc.2/record/CHANGE.md
+12:10:08 outcome: promoted - shadow and all weighted stages met their sample, availability and latency thresholds (111 s)
