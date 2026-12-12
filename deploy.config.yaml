@@ -1,0 +1,16 @@
+# ai-generated: 100% - Codex matched the Lab 3 SLO and configured shadow and weighted release gates.
+lab6_deploy:
+  slo:
+    window: 30d
+    availability: {objective: 0.99}
+    latency: {objective: 0.98, threshold_seconds: 0.11}
+  gate:
+    availability: {max_burn_rate: 10}
+    latency: {max_burn_rate: 8}
+    min_requests: 20
+    interval: 3s
+  steps:
+    - {weight: 1, min_duration: 20s}
+    - {weight: 25, min_duration: 25s}
+  timeout: 150s
+  shadow: {tool: nginx, min_requests: 150}

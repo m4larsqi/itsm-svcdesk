@@ -1,0 +1,105 @@
+# ai-generated: 100% - Codex adapted the course Compose stack to the student SLO and added shadow routing.
+name: svcdesk-release
+
+x-svcdesk: &svcdesk
+  environment:
+    KB_INDEX_URL: http://kb-index:8080
+    # The Lab 3 histogram ladder includes the declared 0.11 s threshold.
+    SVCDESK_BUCKETS: "0.005,0.008,0.012,0.016,0.02,0.025,0.03,0.04,0.05,0.06,0.065,0.07,0.075,0.08,0.085,0.09,0.095,0.1,0.105,0.11,0.115,0.12,0.125,0.13,0.14,0.15,0.2,0.3,1,3"
+  depends_on:
+    kb-index:
+      condition: service_started
+  restart: unless-stopped
+
+services:
+  edge:
+    image: caddy:2.11.4
+    ports:
+      - "${RELEASE_PORT:-8080}:8080"
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    depends_on: [svcdesk-stable, svcdesk-canary, shadow]
+
+  svcdesk-stable:
+    <<: *svcdesk
+    image: ghcr.io/swasik/svcdesk-v2-seeded:2.0.0
+
+  svcdesk-canary:
+    <<: *svcdesk
+    image: ${CANARY_IMAGE:-ghcr.io/swasik/svcdesk-v2-seeded:2.0.0}
+
+  kb-index:                                          # Lab 3's dependency; no healthcheck: the image has no shell
+    image: ghcr.io/swasik/seeded-toxic:2026
+    environment:
+      SEEDED_TOXIC_LOGIN: m4larsqi
+
+  shadow:
+    image: nginx:1.30.5-alpine
+    configs:
+      - source: nginx
+        target: /etc/nginx/nginx.conf
+
+  prometheus:
+    image: prom/prometheus:v3.15.0
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    configs:
+      - source: prometheus
+        target: /etc/prometheus/prometheus.yml
+
+configs:
+  # Caddy's configuration at start. deploy.sh replaces it at run time through the admin API (POST /load); the
+  # skeleton loads this same text with other weights. Keep `admin 0.0.0.0:2019`: without it the admin API listens on
+  # the container's own localhost only. Never `weighted_round_robin 0 0` (R-06). A `$` in this block is written `$$`
+  # (Compose would substitute it).
+  caddyfile:
+    content: |
+      {
+        admin 0.0.0.0:2019
+      }
+      :8080 {
+        reverse_proxy svcdesk-stable:8080 svcdesk-canary:8080 shadow:8080 {
+          lb_policy weighted_round_robin 100 0 0
+        }
+      }
+  # Two tracks, one job (R-05): your Lab 3 queries on job="svcdesk" still see the whole service, and one more
+  # matcher, track="canary" or track="stable", splits it.
+  prometheus:
+    content: |
+      global:
+        scrape_interval: 2s
+        evaluation_interval: 2s
+      scrape_configs:
+        - job_name: svcdesk
+          static_configs:
+            - targets: ["svcdesk-stable:8080"]
+              labels: {track: stable}
+            - targets: ["svcdesk-canary:8080"]
+              labels: {track: canary}
+  # Separate client connections keep completion of a mirror subrequest off the user path.
+  nginx:
+    content: |
+      events {}
+      http {
+        access_log off;
+        resolver 127.0.0.11 valid=5s ipv6=off;
+        server {
+          listen 8080;
+          keepalive_timeout 0;
+          location / {
+            mirror /mirror;
+            mirror_request_body off;
+            set $$stable svcdesk-stable:8080;
+            proxy_pass http://$$stable;
+          }
+          location = /mirror {
+            internal;
+            set $$canary svcdesk-canary:8080;
+            proxy_pass http://$$canary$$request_uri;
+            proxy_connect_timeout 200ms;
+            proxy_send_timeout 200ms;
+            proxy_read_timeout 300ms;
+          }
+        }
+      }
