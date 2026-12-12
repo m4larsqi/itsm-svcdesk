@@ -1,0 +1,14 @@
+# ai-generated: 100% - Codex adapted the course Alternator override for local replay.
+x-alternator-node-command: &alternator-node-command >-
+  --seeds=${RING_NET:-172.28.70}.11 --smp 1 --memory 1G --overprovisioned 1 --developer-mode 1 --reactor-backend=epoll
+  --alternator-port 8000 --alternator-write-isolation always
+
+services:
+  n1:
+    command: *alternator-node-command
+    ports:
+      - "127.0.0.1:${RING_ALTERNATOR_PORT:-8000}:8000"
+  n2:
+    command: *alternator-node-command
+  n3:
+    command: *alternator-node-command
