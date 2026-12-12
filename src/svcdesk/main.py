@@ -8,16 +8,20 @@ from pathlib import Path
 from typing import Annotated
 from uuid import uuid4
 
-from fastapi import Depends, FastAPI, Request
+import httpx
+from fastapi import Depends, FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, Field, StrictBool, StrictInt, StrictStr
 from starlette.exceptions import HTTPException
 
 from .clock import breached, deadlines, in_business_window, parse_instant, utc_text
 from .metrics import MetricsRequest, calculate_metrics
+from .observability import REGISTRY, RequestMetrics
 
 DATABASE = Path(os.environ.get("SVCDESK_DB", "svcdesk.db"))
+KB_INDEX_URL = os.environ.get("KB_INDEX_URL", "http://kb-index:8080").rstrip("/")
 PRIORITY_MATRIX = (("P1", "P2", "P3"), ("P2", "P3", "P4"), ("P3", "P4", "P4"))
 TRANSITIONS = {
     "ack": ("new", "acknowledged", "acknowledged_at"),
@@ -50,14 +54,17 @@ def database():
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI):
+async def lifespan(app: FastAPI):
     DATABASE.parent.mkdir(parents=True, exist_ok=True)
     with database() as connection:
         connection.execute("CREATE TABLE IF NOT EXISTS tickets (id TEXT PRIMARY KEY, payload TEXT NOT NULL)")
-    yield
+    async with httpx.AsyncClient(timeout=3.0, trust_env=False) as upstream:
+        app.state.kb_index = upstream
+        yield
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False)
+app.add_middleware(RequestMetrics)
 
 
 def error(status: int, code: str, message: str) -> HTTPException:
@@ -103,6 +110,22 @@ def load_ticket(connection: sqlite3.Connection, ticket_id: str) -> dict:
 @app.get("/health")
 def health(_now: RequestTime):
     return {"status": "ok", "service": "svcdesk"}
+
+
+@app.get("/metrics", include_in_schema=False)
+def request_metrics():
+    return Response(generate_latest(REGISTRY), headers={"Content-Type": CONTENT_TYPE_LATEST})
+
+
+@app.get("/kb/search")
+async def search_kb(request: Request, q: Annotated[str, Query(min_length=1, max_length=200)]):
+    try:
+        response = await request.app.state.kb_index.get(f"{KB_INDEX_URL}/search", params={"q": q})
+        if response.status_code != 200:
+            raise error(502, "upstream_unavailable", "The knowledge index is unavailable")
+        return {"query": q, "hits": response.json()["hits"]}
+    except (httpx.RequestError, ValueError, TypeError, KeyError) as exc:
+        raise error(502, "upstream_unavailable", "The knowledge index is unavailable") from exc
 
 
 @app.post("/tickets", status_code=201)

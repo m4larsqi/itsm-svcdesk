@@ -1,0 +1,46 @@
+[
+  {
+    "name": "chat smollm2:135m",
+    "context": {
+      "trace_id": "0x01acc27e606c993733b0ab640ce94b85",
+      "span_id": "0x2a3a9228986a9095",
+      "trace_state": "[]"
+    },
+    "kind": "SpanKind.CLIENT",
+    "parent_id": null,
+    "start_time": "2026-12-12T11:05:37.558336Z",
+    "end_time": "2026-12-12T11:05:38.159194Z",
+    "status": {
+      "status_code": "UNSET"
+    },
+    "attributes": {
+      "gen_ai.operation.name": "chat",
+      "gen_ai.provider.name": "openai",
+      "gen_ai.request.model": "smollm2:135m",
+      "server.address": "lab3-model",
+      "server.port": 11434,
+      "gen_ai.request.temperature": 0,
+      "gen_ai.request.max_tokens": 16,
+      "gen_ai.response.finish_reasons": [
+        "stop"
+      ],
+      "gen_ai.response.model": "smollm2:135m",
+      "gen_ai.response.id": "chatcmpl-5PEX43K6WOPYELQ2TKHCTVRSP3",
+      "gen_ai.usage.input_tokens": 37,
+      "gen_ai.usage.output_tokens": 9,
+      "openai.response.system_fingerprint": "fp_ollama"
+    },
+    "events": [],
+    "links": [],
+    "resource": {
+      "attributes": {
+        "telemetry.sdk.language": "python",
+        "telemetry.sdk.name": "opentelemetry",
+        "telemetry.sdk.version": "1.45.0",
+        "service.instance.id": "94e0cdf7-283a-4b51-b5d9-7fa246551f2d",
+        "service.name": "unknown_service:python"
+      },
+      "schema_url": ""
+    }
+  }
+]

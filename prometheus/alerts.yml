@@ -1,0 +1,40 @@
+# ai-generated: 100% - Codex wrote two multiwindow availability burn alerts
+groups:
+  - name: svcdesk-slo
+    rules:
+      - alert: KbSearchErrorsBurnFast
+        expr: |
+          (
+            sum(rate(http_server_request_duration_seconds_count{job="svcdesk",http_request_method="GET",http_route="/kb/search",http_response_status_code=~"5.."}[30m]))
+            / sum(rate(http_server_request_duration_seconds_count{job="svcdesk",http_request_method="GET",http_route="/kb/search"}[30m]))
+          ) > 0.10
+          and
+          (
+            sum(rate(http_server_request_duration_seconds_count{job="svcdesk",http_request_method="GET",http_route="/kb/search",http_response_status_code=~"5.."}[5m]))
+            / sum(rate(http_server_request_duration_seconds_count{job="svcdesk",http_request_method="GET",http_route="/kb/search"}[5m]))
+          ) > 0.10
+        for: 5m
+        labels:
+          service: svcdesk
+          slo: availability
+          severity: P1
+        annotations:
+          summary: "Sustained knowledge-search failures. Check kb-index health and recent changes."
+      - alert: KbSearchErrorsBurnSlow
+        expr: |
+          (
+            sum(rate(http_server_request_duration_seconds_count{job="svcdesk",http_request_method="GET",http_route="/kb/search",http_response_status_code=~"5.."}[1h]))
+            / sum(rate(http_server_request_duration_seconds_count{job="svcdesk",http_request_method="GET",http_route="/kb/search"}[1h]))
+          ) > 0.04
+          and
+          (
+            sum(rate(http_server_request_duration_seconds_count{job="svcdesk",http_request_method="GET",http_route="/kb/search",http_response_status_code=~"5.."}[10m]))
+            / sum(rate(http_server_request_duration_seconds_count{job="svcdesk",http_request_method="GET",http_route="/kb/search"}[10m]))
+          ) > 0.04
+        for: 5m
+        labels:
+          service: svcdesk
+          slo: availability
+          severity: P2
+        annotations:
+          summary: "Persistent knowledge-search failure rate. Investigate kb-index before the budget runs out."
