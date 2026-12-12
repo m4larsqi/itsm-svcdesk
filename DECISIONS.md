@@ -1,57 +1,45 @@
 ---
 svcdesk_decisions:
-  C1: wallclock      # wallclock | business
-  C2: immutable      # reopen | immutable
-  C3: vip            # matrix | vip
+  C1: wallclock
+  C2: immutable
+  C3: vip
 ---
-<!-- ai-generated: ??% - TODO: replace ?? with your estimate and say how AI was used (the advisory flags this line until you do) -->
+<!-- ai-generated: 100% - Codex drafted the decision analysis from the receipted specification -->
 
 # Decisions
 
-<!--
-How to fill this in (delete this comment when you are done):
-- The three values in the front matter must be the ones your RUNNING service exhibits. The checker probes the
-  service (checks 2.41, 2.35, 2.46) and compares them with this file (L1-CORE-4).
-- Keep the three headings starting with "## C1", "## C2", "## C3" and the five bold labels in each section. Write
-  at least 20 characters after every label; the lecturer reads this document, so write what you would say to
-  the service owner, not the minimum.
-- "Service owner": the role (never a person's name) who would sign this decision off, and why it is theirs.
-- "Customer outcome": what the reporter or the organisation gets from this choice, in one or two sentences.
-- Update the ai-generated line above to say how much of this text an AI wrote and how.
--->
-
 ## C1 - SLA clock for P1
 
-**Decision:** TODO
+**Decision:** Apply R-14 to both P1 deadlines. Keep the R-13 business-hours calendar for P2 through P4.
 
-**Rejected alternative:** TODO
+**Rejected alternative:** Pause P1 deadlines outside business hours. An outage reported on Friday evening would then have its first due time on Monday.
 
-**Reason:** TODO
+**Reason:** The P1 matrix cell represents organisation-wide work stoppage. Counting elapsed time makes the SLA reflect the disruption whenever it starts, including when a business window closes during a P1 ticket.
 
-**Service owner:** TODO
+**Service owner:** The incident management owner signs off because the P1 targets create after-hours staffing and escalation obligations.
 
-**Customer outcome:** TODO
+**Customer outcome:** Staff can see an overnight acknowledgement or resolution breach as it happens. Meeting the target depends on after-hours coverage.
 
 ## C2 - Closed tickets and reopening
 
-**Decision:** TODO
+**Decision:** Apply R-09 to all closed tickets. Keep the R-10 seven-day reopen window for resolved tickets and preserve original deadlines.
 
-**Rejected alternative:** TODO
+**Rejected alternative:** Allow a closed ticket to reopen during the seven days following closure. That would clear its closure and resolution timestamps.
 
-**Reason:** TODO
+**Reason:** Closure records reporter acceptance and anchors the original incident's reporting. A related ticket presents a new occurrence with its own deadlines and preserves a reference for investigation.
 
-**Service owner:** TODO
+**Service owner:** The service desk process owner owns the closure workflow and the integrity of historical reporting.
 
-**Customer outcome:** TODO
+**Customer outcome:** Reporters can reopen a failed fix directly before closure. After closure they submit a related ticket, which adds a step and gives the next agent a link to the previous work.
 
 ## C3 - VIP reporters and the priority matrix
 
-**Decision:** TODO
+**Decision:** Apply R-06 after calculating R-04. Promote VIP P3 and P4 tickets to P2, keep P1 and P2, and preserve the R-05 rule against client-chosen priority.
 
-**Rejected alternative:** TODO
+**Rejected alternative:** Derive every ticket's final priority exclusively from impact and urgency. A low-impact VIP ticket would then keep its matrix value.
 
-**Reason:** TODO
+**Reason:** A P2 floor gives VIP cases visibility while reserving P1 for the organisation-wide stoppage cell. Low-impact VIP requests can compete with team-wide incidents for the same response target.
 
-**Service owner:** TODO
+**Service owner:** The service desk product owner sets triage policy and is accountable for balancing VIP demand with ordinary queue capacity.
 
-**Customer outcome:** TODO
+**Customer outcome:** VIP reporters get the P2 response target or better. Other reporters retain their matrix-based target while sharing the P2 queue with more requests.
