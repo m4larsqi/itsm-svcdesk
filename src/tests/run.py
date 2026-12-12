@@ -15,6 +15,6 @@ class Results:
 
 if __name__ == "__main__":
     results = Results()
-    status = pytest.main(["-q", "test_api.py"], plugins=[results])
+    status = pytest.main(["-q"], plugins=[results])
     print(f"ITSMLAB-TESTS: passed={results.passed} failed={results.failed}")
     raise SystemExit(status)

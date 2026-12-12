@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field, StrictBool, StrictInt, StrictStr
 from starlette.exceptions import HTTPException
 
 from .clock import breached, deadlines, in_business_window, parse_instant, utc_text
+from .metrics import MetricsRequest, calculate_metrics
 
 DATABASE = Path(os.environ.get("SVCDESK_DB", "svcdesk.db"))
 PRIORITY_MATRIX = (("P1", "P2", "P3"), ("P2", "P3", "P4"), ("P3", "P4", "P4"))
@@ -125,12 +126,15 @@ def create_ticket(body: NewTicket, now: RequestTime):
     return ticket
 
 
+def all_tickets() -> list[dict]:
+    with database() as connection:
+        return [json.loads(payload) for (payload,) in connection.execute("SELECT payload FROM tickets")]
+
+
 @app.get("/tickets")
 def list_tickets(_now: RequestTime, state: str | None = None, priority: str | None = None):
-    with database() as connection:
-        tickets = [json.loads(payload) for (payload,) in connection.execute("SELECT payload FROM tickets")]
     return [
-        ticket for ticket in tickets
+        ticket for ticket in all_tickets()
         if (state is None or ticket["state"] == state)
         and (priority is None or ticket["priority"] == priority)
     ]
@@ -181,3 +185,28 @@ def transition(ticket_id: str, action: str, now: RequestTime):
         ticket["state"] = next_state
         connection.execute("UPDATE tickets SET payload = ? WHERE id = ?", (json.dumps(ticket), ticket_id))
     return ticket
+
+
+@app.post("/dora/metrics")
+def dora_metrics(body: MetricsRequest):
+    try:
+        return calculate_metrics(body)
+    except ValueError as exc:
+        raise error(422, "validation", str(exc)) from exc
+
+
+@app.get("/dora/ticket-events")
+def dora_ticket_events():
+    phases = (
+        ("created_at", "created", "new"),
+        ("acknowledged_at", "acknowledged", "acknowledged"),
+        ("resolved_at", "resolved", "resolved"),
+        ("closed_at", "closed", "closed"),
+    )
+    events = [
+        {"ticket_id": ticket["id"], "at": ticket[field], "phase": phase, "priority": ticket["priority"], "state": state}
+        for ticket in all_tickets()
+        for field, phase, state in phases
+        if ticket.get(field) is not None
+    ]
+    return sorted(events, key=lambda event: (parse_instant(event["at"]), event["ticket_id"]))

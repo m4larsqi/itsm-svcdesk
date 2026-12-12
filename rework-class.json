@@ -1,0 +1,9 @@
+{
+  "source": "gh api --hostname github.com --paginate --slurp \"repos/swasik/itsm-2026-submissions/issues?state=all&labels=receipted,kind:submission&per_page=100\"; gh api \"repos/swasik/itsm-2026-submissions/issues/{number}/comments?per_page=100\" for tags missing from the issue form",
+  "captured_at": "2026-12-12T10:52:29Z",
+  "capture_path": "evidence/rework-class-capture.json",
+  "sha256": "bc9a88e1a388c236142c65e8ea2edd67850236a8f9a331c64ee83e0ff90526a1",
+  "deployments": 352,
+  "rework_deployments": 64,
+  "deployment_rework_rate": 0.181818
+}
