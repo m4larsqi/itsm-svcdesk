@@ -1,0 +1,33 @@
+# ai-generated: 100% - Codex designed checkout symptom alerts for the shop
+groups:
+  - name: shop-symptoms
+    rules:
+      - alert: CheckoutErrorRate
+        expr: |
+          (sum(rate(traces_span_metrics_calls_total{service_name="checkout",span_kind="SPAN_KIND_SERVER",span_name="oteldemo.CheckoutService/PlaceOrder",status_code="STATUS_CODE_ERROR"}[5m]))
+          / sum(rate(traces_span_metrics_calls_total{service_name="checkout",span_kind="SPAN_KIND_SERVER",span_name="oteldemo.CheckoutService/PlaceOrder"}[5m]))) > 0.05
+        for: 1m
+        labels:
+          service: checkout
+          severity: P1
+        annotations:
+          summary: "More than five percent of checkout orders fail."
+      - alert: CheckoutTailLatency
+        expr: |
+          histogram_quantile(0.99, sum by (le) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name="checkout",span_kind="SPAN_KIND_SERVER",span_name="oteldemo.CheckoutService/PlaceOrder"}[5m]))) > 2000
+        for: 1m
+        labels:
+          service: checkout
+          severity: P1
+        annotations:
+          summary: "Checkout order p99 is above two seconds."
+      - alert: CheckoutDegraded
+        expr: |
+          (sum(rate(traces_span_metrics_calls_total{service_name="checkout",span_kind="SPAN_KIND_SERVER",span_name="oteldemo.CheckoutService/PlaceOrder",status_code="STATUS_CODE_ERROR"}[5m]))
+          / sum(rate(traces_span_metrics_calls_total{service_name="checkout",span_kind="SPAN_KIND_SERVER",span_name="oteldemo.CheckoutService/PlaceOrder"}[5m]))) > 0.02
+        for: 3m
+        labels:
+          service: checkout
+          severity: P2
+        annotations:
+          summary: "A sustained share of checkout orders is failing."

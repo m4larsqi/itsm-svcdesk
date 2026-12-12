@@ -1,0 +1,17 @@
+# ai-generated: 100% - Codex added routing tests and a different-service inhibition control
+routes:
+  - labels: {alertname: CheckoutErrorRate, service: checkout, severity: P1}
+    receivers: [pager]
+  - labels: {alertname: CheckoutDegraded, service: checkout, severity: P2}
+    receivers: [chat]
+  - labels: {alertname: KbSearchErrorsBurnSlow, service: svcdesk, slo: availability, severity: P2}
+    receivers: [chat]
+  - labels: {alertname: ShopRouteControl, service: frontend, severity: P3}
+    receivers: [chat]
+inhibitions:
+  - source: {alertname: CheckoutErrorRate, service: checkout, severity: P1}
+    target: {alertname: CheckoutDegraded, service: checkout, severity: P2}
+    inhibited: true
+  - source: {alertname: CheckoutErrorRate, service: checkout, severity: P1}
+    target: {alertname: CheckoutDegraded, service: frontend, severity: P2}
+    inhibited: false

@@ -1,0 +1,50 @@
+{
+  "investigator": {
+    "agent": "Course recorded agent loop (agent.py)",
+    "model": "qwen3:4b-instruct",
+    "mcp_server": "prom_mcp.py (mcp 2.2.0)",
+    "transcript": "ai-rca/transcript.md"
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "hypothesis": "The payment service's internal \"charge\" span is failing, as evidenced by the presence of error counts in the raw data for `traces_span_metrics_calls_total{service_name=\"payment\", span_name=\"charge\", status_code=\"STATUS_CODE_ERROR\"}`.",
+      "component": "payment",
+      "predicts": "sum(rate(traces_span_metrics_calls_total{service_name=\"payment\",span_name=\"charge\",span_kind=\"SPAN_KIND_INTERNAL\",status_code=\"STATUS_CODE_ERROR\"}[3m])) > 0.01",
+      "at": "2026-10-12T06:40:30Z",
+      "result": true,
+      "verdict": "correct",
+      "evidence": "The internal charge span was failing at 0.0417 errors per second at 06:40:30Z. It returned no series above the threshold at 06:31:23Z. The page reported checkout failures and did not identify this internal payment span."
+    },
+    {
+      "id": "H2",
+      "hypothesis": "The payment service's \"charge\" span shows increasing error counts over time, indicating a failure in the core transaction processing logic, as shown in `traces_span_metrics_calls_total{service_name=\"payment\", span_name=\"charge\", status_code=\"STATUS_CODE_ERROR\"}`.",
+      "component": "payment",
+      "predicts": "sum(rate(traces_span_metrics_calls_total{service_name=\"payment\",span_name=\"charge\",span_kind=\"SPAN_KIND_INTERNAL\",status_code=\"STATUS_CODE_ERROR\"}[3m])) > 0.01",
+      "at": "2026-10-12T06:40:30Z",
+      "result": true,
+      "verdict": "partially_correct",
+      "evidence": "The internal error series rose during the fault, which supports the location. A counter cannot establish a lasting bug in core transaction logic. The recorded error wave later disappeared, and the original investigator queried April 2024 in several later tool calls."
+    },
+    {
+      "id": "H3",
+      "hypothesis": "The internal \"charge\" span within the payment service is failing, which likely causes downstream failures in the checkout service, as indicated by the correlation between `traces_span_metrics_calls_total{service_name=\"payment\", span_name=\"charge\", status_code=\"STATUS_CODE_ERROR\"}` and the error pattern observed in checkout's \"PaymentService/Charge\" span.",
+      "component": "payment",
+      "predicts": "(sum(rate(traces_span_metrics_calls_total{service_name=\"payment\",span_name=\"charge\",span_kind=\"SPAN_KIND_INTERNAL\",status_code=\"STATUS_CODE_ERROR\"}[3m])) > 0.01) and on() (sum(rate(traces_span_metrics_calls_total{service_name=\"checkout\",span_name=\"oteldemo.PaymentService/Charge\",span_kind=\"SPAN_KIND_CLIENT\",status_code=\"STATUS_CODE_ERROR\"}[3m])) > 0.01) and on() (sum(rate(traces_span_metrics_calls_total{service_name=\"checkout\",span_name=\"oteldemo.CheckoutService/PlaceOrder\",span_kind=\"SPAN_KIND_SERVER\",status_code=\"STATUS_CODE_ERROR\"}[3m])) > 0.01)",
+      "at": "2026-10-12T06:40:30Z",
+      "result": true,
+      "verdict": "correct",
+      "evidence": "Payment charge, checkout's payment RPC and checkout's failed PlaceOrder each recorded about 0.0417 errors per second together. The same combined predicate was false on the baseline. This is stronger evidence than the checkout page alone."
+    },
+    {
+      "id": "H4",
+      "hypothesis": "The checkout service likely fails because it depends on the payment service's \"charge\" endpoint, as observed through the error pattern in `traces_span_metrics_calls_total{service_name=\"checkout\", span_name=\"PaymentService/Charge\", status_code=\"STATUS_CODE_ERROR\"}`.",
+      "component": "checkout",
+      "predicts": "(sum(rate(traces_span_metrics_calls_total{service_name=\"checkout\",span_name=\"oteldemo.PaymentService/Charge\",span_kind=\"SPAN_KIND_CLIENT\",status_code=\"STATUS_CODE_ERROR\"}[3m])) > 0.01) and on() (sum(rate(traces_span_metrics_calls_total{service_name=\"checkout\",span_name=\"oteldemo.CheckoutService/PlaceOrder\",span_kind=\"SPAN_KIND_SERVER\",status_code=\"STATUS_CODE_ERROR\"}[3m])) > 0.01)",
+      "at": "2026-10-12T06:40:30Z",
+      "result": true,
+      "verdict": "partially_correct",
+      "evidence": "The checkout dependency and the failed orders are supported. The transcript's short PaymentService/Charge label did not name the actual full span label, oteldemo.PaymentService/Charge. With that label, the two rates were 0.0417 per second during the incident and the conjunction was false on the baseline."
+    }
+  ]
+}
