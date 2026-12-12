@@ -1,0 +1,14 @@
+# ai-generated: 100% - Codex wrote two audit rules for existing svcdesk configuration.
+rules:
+  - id: svcdesk-test-clock-config
+    languages: [python]
+    severity: INFO
+    message: Verify that the deployment keeps the test-clock override disabled outside tests.
+    pattern: os.environ.get("SVCDESK_TEST_CLOCK", ...)
+
+  - id: svcdesk-upstream-client-config
+    languages: [python]
+    severity: INFO
+    message: Review the upstream client's timeout against the service's latency budget when changing this call.
+    patterns:
+      - pattern: httpx.AsyncClient(..., timeout=$SECONDS, ..., trust_env=False, ...)
